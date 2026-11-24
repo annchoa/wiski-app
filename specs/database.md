@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved by the user on 2026-11-24. The grilling session of the same day settled every decision below. On the same day the user chose PostgreSQL with TypeORM instead of SQLite. The backend scaffold exists in `api/`. No entity is implemented yet.
+Approved by the user on 2026-11-24. The grilling session of the same day settled every decision below. On the same day the user chose PostgreSQL with TypeORM instead of SQLite. The backend scaffold exists in `api/`. Only the `product` table is implemented (2026-11-24).
 
 ## Goal
 
@@ -74,7 +74,7 @@ Every table except `session` has `session_id`. A Session delete removes all its 
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | TEXT PK | The token above. |
-| `product_id` | TEXT NOT NULL | `route` or `moment`. Products live in code (`app/src/lib/products.ts`), not in a table. |
+| `product_id` | TEXT NOT NULL FK | `route` or `moment`. Foreign key to `product`. |
 | `version` | INTEGER NOT NULL DEFAULT 0 | See Version. |
 | `status` | TEXT NOT NULL DEFAULT `editing` | `editing` or `locked`. |
 | `created_at` | INTEGER NOT NULL | Unix seconds. |
@@ -82,6 +82,21 @@ Every table except `session` has `session_id`. A Session delete removes all its 
 | `expires_at` | INTEGER NULL | See Expiry. |
 
 The number of Pages is not a column. It is the number of `page` rows of the Session.
+
+### product
+
+The table holds the two Products, `route` and `moment`. The migration `CreateProduct` inserts them with the values of `app/src/lib/products.ts`. The frontend reads them from `GET /products`; `app/src/lib/products.ts` keeps only the `Product` type. The API keeps the answer in memory for five minutes (`productsCacheMs` in `api/src/index.ts`).
+
+In development, Vite proxies `/api` to the `api` service. The GitHub Pages deploy has no API: it shows no Products until an API is deployed.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | TEXT PK | `route` or `moment`. |
+| `width_cm`, `height_cm` | INTEGER NOT NULL | Size of the book. |
+| `cover` | TEXT NOT NULL | `hard` or `soft`. |
+| `pages` | INTEGER NOT NULL | Page count. |
+| `price` | INTEGER NOT NULL | |
+| `discount_percent` | INTEGER NOT NULL | |
 
 ### photo
 
@@ -204,6 +219,7 @@ The Session has no payment column. The Order tells that the user paid.
 
 ```mermaid
 erDiagram
+    product ||--o{ session : "is the format of"
     session ||--o{ photo : has
     session ||--|{ page : has
     session ||--|| cover : has
