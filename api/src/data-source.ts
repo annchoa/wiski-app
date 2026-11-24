@@ -10,7 +10,7 @@ if (!databaseUrl) {
 export const dataSource = new DataSource({
 	type: 'postgres',
 	url: databaseUrl,
-	entities: ['src/entities/*.ts'],
+	entities: ['src/entities/*.ts', 'src/**/orm-entities/*.ts'],
 	migrations: ['src/migrations/*.ts'],
 	synchronize: false,
 })

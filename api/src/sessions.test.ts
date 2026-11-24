@@ -1,0 +1,131 @@
+import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
+import type { Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { createApp } from './app'
+import { dataSource } from './data-source'
+
+const createdIds: string[] = []
+const servers: Server[] = []
+
+async function start(newSessionsPerHour = 1000) {
+	const server: Server = await new Promise((resolve) => {
+		const app = createApp(0, { newSessionsPerHour })
+		const listening = app.listen(0, () => resolve(listening))
+	})
+	servers.push(server)
+	const { port } = server.address() as AddressInfo
+	return `http://localhost:${port}`
+}
+
+function postSession(baseUrl: string, body: unknown) {
+	return fetch(`${baseUrl}/sessions`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body),
+	})
+}
+
+async function createSession(baseUrl: string, productId: string) {
+	const response = await postSession(baseUrl, { productId })
+	const session = (await response.json()) as {
+		id: string
+		productId: string
+		version: number
+		status: string
+		pages: unknown[]
+		cover: { title: { edited: boolean } }
+	}
+	createdIds.push(session.id)
+	return { response, session }
+}
+
+beforeAll(async () => {
+	await dataSource.initialize()
+})
+
+afterEach(async () => {
+	for (const server of servers.splice(0)) server.close()
+	for (const id of createdIds.splice(0)) {
+		await dataSource.query('DELETE FROM session WHERE id = $1', [id])
+	}
+})
+
+afterAll(async () => {
+	await dataSource.destroy()
+})
+
+test('POST /sessions creates a Session and answers with it whole', async () => {
+	const baseUrl = await start()
+
+	const { response, session } = await createSession(baseUrl, 'route')
+
+	expect(response.status).toBe(201)
+	expect(session.id).toMatch(/^[A-Za-z0-9_-]{22}$/)
+	expect(session.productId).toBe('route')
+	expect(session.version).toBe(0)
+	expect(session.status).toBe('editing')
+	expect(session.pages).toHaveLength(20)
+	expect(session.cover.title.edited).toBe(false)
+})
+
+test('GET /sessions/:id answers with the Session created', async () => {
+	const baseUrl = await start()
+	const { session } = await createSession(baseUrl, 'moment')
+
+	const response = await fetch(`${baseUrl}/sessions/${session.id}`)
+
+	expect(response.status).toBe(200)
+	expect(await response.json()).toEqual(session)
+})
+
+test('GET /sessions/:id answers 404 session_not_found for an unknown id', async () => {
+	const baseUrl = await start()
+
+	const response = await fetch(`${baseUrl}/sessions/AAAAAAAAAAAAAAAAAAAAAA`)
+
+	expect(response.status).toBe(404)
+	expect(await response.json()).toEqual({ code: 'session_not_found' })
+})
+
+test('GET /sessions/:id answers 404 for a Session that expired', async () => {
+	const baseUrl = await start()
+	const { session } = await createSession(baseUrl, 'route')
+	await dataSource.query(
+		"UPDATE session SET expires_at = now() - interval '1 second' WHERE id = $1",
+		[session.id],
+	)
+
+	const response = await fetch(`${baseUrl}/sessions/${session.id}`)
+
+	expect(response.status).toBe(404)
+	expect(await response.json()).toEqual({ code: 'session_not_found' })
+})
+
+test('POST /sessions answers 400 invalid_request without a productId', async () => {
+	const baseUrl = await start()
+
+	const response = await postSession(baseUrl, {})
+
+	expect(response.status).toBe(400)
+	expect(await response.json()).toEqual({ code: 'invalid_request' })
+})
+
+test('POST /sessions answers 400 invalid_request for an unknown Product', async () => {
+	const baseUrl = await start()
+
+	const response = await postSession(baseUrl, { productId: 'missing' })
+
+	expect(response.status).toBe(400)
+	expect(await response.json()).toEqual({ code: 'invalid_request' })
+})
+
+test('POST /sessions answers 429 after the limit of new Sessions per hour', async () => {
+	const baseUrl = await start(2)
+	await createSession(baseUrl, 'route')
+	await createSession(baseUrl, 'route')
+
+	const response = await postSession(baseUrl, { productId: 'route' })
+
+	expect(response.status).toBe(429)
+	expect(await response.json()).toEqual({ code: 'rate_limited' })
+})
