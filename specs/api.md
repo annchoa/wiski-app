@@ -2,7 +2,7 @@
 
 ## Status
 
-Aprobado por el usuario el 2026-11-24, tras la sesión de grilling del mismo día. Hecho el 2026-11-24: `POST /sessions` y `GET /sessions/:id` (con 404, 400 y 429). Faltan `PATCH`, las Photos, el pago y el segundo plano. El pago queda en standby: este spec solo fija sus interfaces.
+Aprobado por el usuario el 2026-11-24, tras la sesión de grilling del mismo día. Hecho el 2026-11-24: `POST /sessions`, `GET /sessions/:id` y `PATCH /sessions/:id` con el control de `version` (409), el bloqueo (423) y los errores 400, 404, 422 y 429. Del `PATCH` solo existe la operación `setPageMarginsMode`; faltan las demás, las Photos, el pago y el segundo plano. Los campos de cada operación siguen los nombres de database.md (`pageNumber`, `marginsMode`, `templateId`, `slotIndex`, `photoId`). El pago queda en standby: este spec solo fija sus interfaces.
 
 ## Goal
 
@@ -110,6 +110,20 @@ El cuerpo lleva un `code` estable. El frontend trata igual el mismo estado en la
 
 - **Print PDF**: tras el pago, la API lo construye en el mismo proceso y escribe `print_pdf_path` en la Order. Al arrancar, la API rehace el de cada Order con `print_pdf_path` nulo.
 - **Purga**: un temporizador diario dentro de la API borra las Sessions con `expires_at` pasado y luego sus archivos. También borra los archivos sin fila en `photo`. Si un borrado falla, el ciclo siguiente lo reintenta.
+
+## Plan de implementación
+
+Cada paso se escribe con TDD en los tres seams confirmados: dominio (`Session`), Action con Postgres y HTTP. Un paso termina con sus tests en verde, `bun run type-check` y `biome check`.
+
+1. Hecho: `POST /sessions`, `GET /sessions/:id` y `PATCH` con `setPageMarginsMode`, control de `version` (409), bloqueo (423) y errores 400, 404, 422 y 429.
+2. Operaciones de Page y Cover sin Photos: `setPageTemplate` (sin limpieza de Photos hasta el paso 4), `setColorScheme`, `editCoverText` y las tres de Illustration. `cover_illustration.id` entra al dominio con las Illustrations, porque `updateIllustration` y `removeIllustration` lo necesitan. Cada operación suma su `case` a `operation.ts`, a `operation-schema.ts` y a `save()` del repositorio, que hoy solo guarda las Pages.
+3. Photos: migración `photo`, subida multipart con los límites (150, 1 GB, 25 MB, JPEG y PNG por contenido), `DELETE`, copia ligera con ImageMagick y `Cache-Control: immutable`. Errores 409 `session_limit`, 413 y 415. La subida no comprueba `version`.
+4. Operaciones de Photo: `placePhoto`, `swapPhotos`, `unplacePhoto`, `adjustPhoto`, y la limpieza de `setPageTemplate`.
+5. Segundo plano: purga diaria de Sessions expiradas y de archivos huérfanos; `last_seen_at` (una escritura por hora como máximo).
+6. Frontend: leer y guardar la Session. `createCover` hidrata desde la Session, el frontend muestra su traducción mientras `edited` sea `false`, y la cola de `PATCH` sigue la sección Cola del frontend.
+7. Pago: standby hasta elegir proveedor.
+
+Decisiones pendientes: `trust proxy` (necesario tras un proxy para el límite por IP).
 
 ## Terms
 
