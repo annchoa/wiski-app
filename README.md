@@ -9,10 +9,10 @@ The UI design lives in the Penpot project named `wiski` (file id `0f3fb038-01f9-
 ## Development
 
 ```sh
-docker compose up
+docker compose up app
 ```
 
-This exposes the app at http://localhost:5173 with hot-reload. The code is bind-mounted; `node_modules` lives in a separate named volume so it does not clash with the `node_modules` installed inside the image.
+This exposes the app at http://localhost:5173 with hot-reload. `docker compose up` starts the API and the database too. The code is bind-mounted; `node_modules` lives in a separate named volume so it does not clash with the `node_modules` installed inside the image.
 
 To run one-off commands inside the container (with the service already up):
 
@@ -38,6 +38,8 @@ TypeScript + TypeORM + PostgreSQL, in `api/`. Copy `.env.example` to `.env`, the
 ```sh
 docker compose up api   # Express API on http://localhost:3000/health, Postgres on 5432
 make migrate            # run pending migrations
+make logs-app           # follow the app logs only
+make logs-api           # follow the api logs only
 docker compose run --rm api bun run migration:generate src/migrations/<Name>
 ```
 
