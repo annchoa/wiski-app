@@ -3,6 +3,7 @@ import { dataSource } from './data-source'
 import type { Product } from './entities/product'
 import { listProducts } from './products'
 import { CreateSession } from './session/application/actions/create-session'
+import { EditSession } from './session/application/actions/edit-session'
 import { GetSession } from './session/application/actions/get-session'
 import {
 	sessionErrors,
@@ -42,6 +43,7 @@ export function createApp(
 					new TypeOrmProductCatalog(dataSource),
 				),
 				getSession: new GetSession(sessions),
+				editSession: new EditSession(sessions),
 			},
 			newSessionsPerHour,
 		),

@@ -119,6 +119,120 @@ test('POST /sessions answers 400 invalid_request for an unknown Product', async 
 	expect(await response.json()).toEqual({ code: 'invalid_request' })
 })
 
+function patchSession(baseUrl: string, id: string, body: unknown) {
+	return fetch(`${baseUrl}/sessions/${id}`, {
+		method: 'PATCH',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body),
+	})
+}
+
+const frameOp = {
+	type: 'setPageMarginsMode',
+	pageNumber: 1,
+	marginsMode: 'framed',
+}
+
+test('PATCH /sessions/:id applies the operations and answers with the Session whole', async () => {
+	const baseUrl = await start()
+	const { session } = await createSession(baseUrl, 'route')
+
+	const response = await patchSession(baseUrl, session.id, {
+		version: 0,
+		ops: [frameOp],
+	})
+
+	expect(response.status).toBe(200)
+	const edited = (await response.json()) as typeof session & {
+		pages: { margins: string }[]
+	}
+	expect(edited.version).toBe(1)
+	expect(edited.pages[0]?.margins).toBe('framed')
+})
+
+test('PATCH /sessions/:id answers 409 version_conflict for an old version', async () => {
+	const baseUrl = await start()
+	const { session } = await createSession(baseUrl, 'route')
+	await patchSession(baseUrl, session.id, { version: 0, ops: [frameOp] })
+
+	const response = await patchSession(baseUrl, session.id, {
+		version: 0,
+		ops: [frameOp],
+	})
+
+	expect(response.status).toBe(409)
+	expect(await response.json()).toEqual({ code: 'version_conflict' })
+})
+
+test('PATCH /sessions/:id answers 423 session_locked for a locked Session', async () => {
+	const baseUrl = await start()
+	const { session } = await createSession(baseUrl, 'route')
+	await dataSource.query("UPDATE session SET status = 'locked' WHERE id = $1", [
+		session.id,
+	])
+
+	const response = await patchSession(baseUrl, session.id, {
+		version: 0,
+		ops: [frameOp],
+	})
+
+	expect(response.status).toBe(423)
+	expect(await response.json()).toEqual({ code: 'session_locked' })
+})
+
+test('PATCH /sessions/:id answers 422 invalid_operation with the index of the operation', async () => {
+	const baseUrl = await start()
+	const { session } = await createSession(baseUrl, 'route')
+
+	const response = await patchSession(baseUrl, session.id, {
+		version: 0,
+		ops: [frameOp, { ...frameOp, pageNumber: 99 }],
+	})
+
+	expect(response.status).toBe(422)
+	expect(await response.json()).toEqual({
+		code: 'invalid_operation',
+		index: 1,
+	})
+})
+
+test('PATCH /sessions/:id answers 404 session_not_found for an unknown id', async () => {
+	const baseUrl = await start()
+
+	const response = await patchSession(baseUrl, 'AAAAAAAAAAAAAAAAAAAAAA', {
+		version: 0,
+		ops: [frameOp],
+	})
+
+	expect(response.status).toBe(404)
+	expect(await response.json()).toEqual({ code: 'session_not_found' })
+})
+
+test.each([
+	['without a version', { ops: [frameOp] }],
+	['with a version that is not a number', { version: '0', ops: [frameOp] }],
+	['without ops', { version: 0 }],
+	[
+		'with an operation of an unknown type',
+		{ version: 0, ops: [{ type: 'x' }] },
+	],
+	[
+		'with an operation of a bad shape',
+		{ version: 0, ops: [{ ...frameOp, marginsMode: 'wide' }] },
+	],
+])(
+	'PATCH /sessions/:id answers 400 invalid_request %s',
+	async (_name, body) => {
+		const baseUrl = await start()
+		const { session } = await createSession(baseUrl, 'route')
+
+		const response = await patchSession(baseUrl, session.id, body)
+
+		expect(response.status).toBe(400)
+		expect(await response.json()).toEqual({ code: 'invalid_request' })
+	},
+)
+
 test('POST /sessions answers 429 after the limit of new Sessions per hour', async () => {
 	const baseUrl = await start(2)
 	await createSession(baseUrl, 'route')

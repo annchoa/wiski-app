@@ -1,6 +1,7 @@
 import type { DataSource } from 'typeorm'
 import type { CoverText } from '../../../domain/entities/cover'
 import { Session } from '../../../domain/entities/session'
+import { VersionConflict } from '../../../domain/errors/version-conflict'
 import type { SessionRepository } from '../../../domain/repositories/session-repository'
 import { CoverIllustrationRow } from '../orm-entities/cover-illustration-row'
 import { CoverRow } from '../orm-entities/cover-row'
@@ -56,6 +57,30 @@ export class TypeOrmSessionRepository implements SessionRepository {
 					...illustration,
 				})),
 			)
+		})
+	}
+
+	// The `WHERE version` clause is the version check: two edits that read the
+	// same version cannot both write.
+	async save(session: Session, readVersion: number): Promise<void> {
+		await this.dataSource.transaction(async (manager) => {
+			const { affected } = await manager.update(
+				SessionRow,
+				{ id: session.id, version: readVersion },
+				{
+					version: session.version,
+					status: session.status,
+					expiresAt: session.expiresAt,
+				},
+			)
+			if (affected !== 1) throw new VersionConflict()
+			for (const page of session.pages) {
+				await manager.update(
+					PageRow,
+					{ sessionId: session.id, number: page.number },
+					page,
+				)
+			}
 		})
 	}
 

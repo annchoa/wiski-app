@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto'
+import { InvalidOperation } from '../errors/invalid-operation'
+import { SessionLocked } from '../errors/session-locked'
+import { VersionConflict } from '../errors/version-conflict'
 import type { Cover } from './cover'
 import { defaultCover } from './cover-defaults'
+import type { Operation } from './operation'
 
 export type SessionStatus = 'editing' | 'locked'
 
@@ -26,12 +30,16 @@ export interface SessionState {
 // 16 random bytes are 128 bits: 22 characters in base64url.
 const idBytes = 16
 
+function oneMonthAfter(date: Date): Date {
+	const later = new Date(date)
+	later.setUTCMonth(later.getUTCMonth() + 1)
+	return later
+}
+
 export class Session {
-	private constructor(private readonly state: SessionState) {}
+	private constructor(private state: SessionState) {}
 
 	static create(product: { id: string; pages: number }, now: Date): Session {
-		const expiresAt = new Date(now)
-		expiresAt.setUTCMonth(expiresAt.getUTCMonth() + 1)
 		return new Session({
 			id: randomBytes(idBytes).toString('base64url'),
 			productId: product.id,
@@ -39,7 +47,7 @@ export class Session {
 			status: 'editing',
 			createdAt: now,
 			lastSeenAt: now,
-			expiresAt,
+			expiresAt: oneMonthAfter(now),
 			pages: Array.from({ length: product.pages }, (_, index) => ({
 				number: index + 1,
 				templateId: 'single',
@@ -52,6 +60,23 @@ export class Session {
 	// Rebuilds a Session the repository read from storage.
 	static restore(state: SessionState): Session {
 		return new Session(state)
+	}
+
+	// All the operations apply or none does: they work on a copy of the state.
+	edit(expectedVersion: number, operations: Operation[], now: Date): void {
+		if (this.state.status === 'locked') throw new SessionLocked()
+		if (this.state.version !== expectedVersion) throw new VersionConflict()
+		const edited = structuredClone(this.state)
+		operations.forEach((operation, index) => {
+			const page = edited.pages.find(
+				({ number }) => number === operation.pageNumber,
+			)
+			if (!page) throw new InvalidOperation(index)
+			page.margins = operation.marginsMode
+		})
+		edited.version += 1
+		edited.expiresAt = oneMonthAfter(now)
+		this.state = edited
 	}
 
 	get id() {
