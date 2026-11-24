@@ -9,6 +9,15 @@ export default defineConfig({
 	// GitHub Pages serves the app under /<repo>/; the deploy workflow sets BASE_PATH.
 	base: process.env.BASE_PATH ?? '/',
 	plugins: [vue(), vueDevTools(), tailwindcss()],
+	server: {
+		// The api service of docker-compose answers under /api.
+		proxy: {
+			'/api': {
+				target: process.env.API_URL ?? 'http://api:3000',
+				rewrite: (path) => path.replace(/^\/api/, ''),
+			},
+		},
+	},
 	resolve: {
 		alias: {
 			'@': fileURLToPath(new URL('./src', import.meta.url)),

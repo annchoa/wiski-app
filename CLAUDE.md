@@ -62,6 +62,12 @@ Every new spec in `specs/` gets a row in `specs/index.md` with state `pending`. 
 
 Run `bunx biome check --write <files>` on the files you changed. On `src` it reorders imports and reflows lines in files you did not touch, and the diff fills with noise.
 
+## Frontend layers
+
+A component or a store calls an **action** (`src/actions/`). An action calls **services** (`src/services/`) and writes the result to a store (`src/stores/`). A service calls a **repository** (`src/repositories/`), the only layer that talks to the API. Services never call each other: the action combines them.
+
+The router loads the Products before it enters a view (`beforeEach` in `src/router.ts`), so views read `src/stores/products.ts` synchronously. `src/__tests__/setup.ts` fills that store before each test.
+
 ## Docker only
 
 Bun is not installed on the host: run every command inside the `app` or `api` container. The `Makefile` and [README.md](README.md) list the commands.

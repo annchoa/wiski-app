@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { applyDiscount } from '@/lib/pricing'
-import { products } from '@/lib/products'
+import { products } from '@/stores/products'
 
 const year = new Date().getFullYear()
 const landingUrl = 'https://annchoa.github.io/wiski-landing/'

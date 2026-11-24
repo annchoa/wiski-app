@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { products } from '../lib/products'
 import { createWorksheet, isEmpty, type Photo } from '../lib/worksheet'
+import { products } from '../stores/products'
 
 function momentProduct() {
-	const product = products.find(({ id }) => id === 'moment')
+	const product = products.value.find(({ id }) => id === 'moment')
 	if (!product) throw new Error('moment product is missing')
 	return product
 }
 
 function routeProduct() {
-	const product = products.find(({ id }) => id === 'route')
+	const product = products.value.find(({ id }) => id === 'route')
 	if (!product) throw new Error('route product is missing')
 	return product
 }

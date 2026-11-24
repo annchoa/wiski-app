@@ -57,9 +57,10 @@ import { createCover, type TextStyle } from '@/lib/cover'
 import { dateLine } from '@/lib/dateLine'
 import { letterSizeInPt } from '@/lib/letterSize'
 import { distributeInColumns } from '@/lib/masonry'
-import { getProduct, type Product, products } from '@/lib/products'
+import type { Product } from '@/lib/products'
 import { readPhoto } from '@/lib/readPhoto'
 import { templates } from '@/lib/templates'
+import { getProduct, products } from '@/stores/products'
 import {
 	createWorksheet,
 	type DragSource,
