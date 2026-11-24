@@ -237,8 +237,8 @@ erDiagram
 - **Photo delete**: the trash deletes the Photo for good. Delete the row, then the file and its light copy. If a file delete fails, the purge job removes it later. To take a Photo out of a Slot, the user drags it to the Asset panel. That clears the placement and keeps the Photo.
 - **Payment**: in one transaction, insert the Order, set `status` to `locked` and set `expires_at` to `NULL`. Then build the Print PDF and write its path to the Order.
 - **Reprint**: the backoffice sets `status` to `editing`. When the Session is locked again, the backend builds a new Print PDF and replaces `print_pdf_path`. There is no second payment.
-- **Purge**: a job deletes the Sessions with `expires_at` in the past, then their files.
-- **Photo reads**: the API returns a URL to the file, never the file bytes.
+- **Purge**: a job deletes the Sessions with `expires_at` in the past, then their files. It also deletes the files that have no `photo` row.
+- **Photo reads**: the API returns a URL to the light copy, never the file bytes. The routes are in [api](api.md).
 - **`last_seen_at`**: write it only if the stored value is more than one hour old.
 
 ## Terms
