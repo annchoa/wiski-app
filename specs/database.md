@@ -160,7 +160,8 @@ When the user changes the Template of a Page, the backend clears the placement o
 | Column | Type | Notes |
 | --- | --- | --- |
 | `session_id` | TEXT PK FK | One Cover per Session. |
-| `color_scheme_id` | TEXT NOT NULL | An id from code (`colorSchemes.ts`). |
+| `background` | TEXT NOT NULL | Hex color of the Color scheme. `colorSchemes.ts` has no ids, so the row keeps the two colors. |
+| `text_color` | TEXT NOT NULL | Hex color of the Color scheme. |
 
 The Back cover has no table. The backend builds it the same for every Session, with the color of this row.
 
@@ -231,7 +232,7 @@ erDiagram
 
 ## Rules for the backend
 
-- **Session creation**: insert `session`, all `page` rows, one `cover` and its default `cover_text` rows, in one transaction.
+- **Session creation**: insert `session`, all `page` rows (Template `single`, Margins mode `full-bleed`), one `cover`, its two `cover_text` rows and its first `cover_illustration`, in one transaction. The backend is the only source of the starting values: `api/src/session/domain/entities/cover-defaults.ts`, taken from Penpot. The two texts start with `text` empty and `edited` 0: the frontend shows its own translation until the user edits the words.
 - **One edit, one transaction**: check `status` and `version`, apply the change, add 1 to `version`, move `expires_at` forward.
 - **Photo upload**: check `status` and the Session limits. Do not check `version`.
 - **Photo delete**: the trash deletes the Photo for good. Delete the row, then the file and its light copy. If a file delete fails, the purge job removes it later. To take a Photo out of a Slot, the user drags it to the Asset panel. That clears the placement and keeps the Photo.

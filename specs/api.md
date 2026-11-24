@@ -2,7 +2,7 @@
 
 ## Status
 
-Decisiones cerradas con el usuario en la sesión de grilling del 2026-11-24. Sin implementar. El pago queda en standby: este spec solo fija sus interfaces.
+Aprobado por el usuario el 2026-11-24, tras la sesión de grilling del mismo día. Hecho el 2026-11-24: `POST /sessions` y `GET /sessions/:id` (con 404, 400 y 429). Faltan `PATCH`, las Photos, el pago y el segundo plano. El pago queda en standby: este spec solo fija sus interfaces.
 
 ## Goal
 
@@ -104,6 +104,7 @@ El cuerpo lleva un `code` estable. El frontend trata igual el mismo estado en la
 | 415 | `unsupported_format` | La Photo no es JPEG ni PNG. |
 | 422 | `invalid_operation` | Una operación rompe una regla: Slot fuera de rango, Photo o Page inexistente. Lleva el índice de la operación. |
 | 423 | `session_locked` | La Session está `locked`. |
+| 429 | `rate_limited` | Una IP pasa el límite de Sessions nuevas por hora (`POST /sessions`). |
 
 ## Segundo plano
 
