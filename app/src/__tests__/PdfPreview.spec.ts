@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/vue'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '../App.vue'
 import { createWikiI18n } from '../i18n'
@@ -10,9 +10,12 @@ import { createWikiRouter } from '../router'
 vi.mock('../lib/makeQuickPreview', () => ({
 	makeQuickPreview: vi.fn(async () => new Uint8Array([1, 2, 3])),
 }))
+const { renderPage } = vi.hoisted(() => ({
+	renderPage: vi.fn(async () => {}),
+}))
 vi.mock('../lib/renderPdf', () => ({
 	loadPdf: async () => ({
-		renderPage: async () => {},
+		renderPage,
 		destroy() {},
 	}),
 }))
@@ -34,11 +37,42 @@ function shownPages(dialog: HTMLElement) {
 }
 
 describe('PDF preview', () => {
+	afterEach(() => {
+		vi.restoreAllMocks()
+	})
+
 	it('opens from the eye button and shows the first page alone', async () => {
 		const dialog = await openPdfPreview()
 
 		expect(await within(dialog).findByText('1 / 25')).toBeInTheDocument()
 		expect(shownPages(dialog)).toEqual(['Página 1'])
+	})
+
+	it('shrinks the pages so the dialog fits a low window', async () => {
+		vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+
+		const dialog = await openPdfPreview()
+
+		const page = await within(dialog).findByRole('img', { name: 'Página 1' })
+		expect(page).toHaveStyle({ width: '285px', height: '399px' })
+	})
+
+	it('waits for a render to end before it renders again at a new size', async () => {
+		renderPage.mockClear()
+		let finishRender = () => {}
+		renderPage.mockImplementationOnce(
+			() => new Promise<void>((resolve) => (finishRender = resolve)),
+		)
+		await openPdfPreview()
+		await vi.waitFor(() => expect(renderPage).toHaveBeenCalledTimes(1))
+
+		vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+		await fireEvent(window, new Event('resize'))
+		await new Promise((resolve) => setTimeout(resolve))
+		expect(renderPage).toHaveBeenCalledTimes(1)
+
+		finishRender()
+		await vi.waitFor(() => expect(renderPage).toHaveBeenCalledTimes(2))
 	})
 
 	it('moves between facing pages with the arrows', async () => {

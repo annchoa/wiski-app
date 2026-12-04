@@ -5,7 +5,7 @@ import {
 	PhDownloadSimple,
 	PhX,
 } from '@phosphor-icons/vue'
-import { onKeyStroke } from '@vueuse/core'
+import { onKeyStroke, useWindowSize } from '@vueuse/core'
 import {
 	DialogClose,
 	DialogContent,
@@ -19,7 +19,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { facingPages } from '@/lib/facingPages'
 import { makeQuickPreview } from '@/lib/makeQuickPreview'
-import type { Product } from '@/lib/products'
+import { heightPerWidth, type Product } from '@/lib/products'
 import type { LoadedPdf } from '@/lib/renderPdf'
 import type { Page, PositionAndZoom, SlotAddress } from '@/lib/worksheet'
 
@@ -33,14 +33,28 @@ const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 
 const { t } = useI18n()
 
-const pageWidthPx = 340
+const maxPageWidthPx = 340
+// Must match the `max-h-[95vh]` class of the dialog.
+const dialogMaxHeightOfWindow = 0.95
+// The height of the dialog around a page: padding, title, position and gaps.
+const dialogChromePx = 170
+const { height: windowHeightPx } = useWindowSize()
+// In a low window the pages shrink, so the dialog stays within its 95vh.
+const pageWidthPx = computed(() => {
+	const freeHeightPx =
+		dialogMaxHeightOfWindow * windowHeightPx.value - dialogChromePx
+	return Math.min(
+		maxPageWidthPx,
+		Math.floor(freeHeightPx / heightPerWidth(props.product)),
+	)
+})
 const pageHeightPx = computed(() =>
-	Math.round((pageWidthPx * props.product.heightCm) / props.product.widthCm),
+	Math.round(pageWidthPx.value * heightPerWidth(props.product)),
 )
 // The dialog has its final size from the start, so it does not jump when the pages load.
 // Sizes in px: two pages, the gap between them (4) and the padding (16); then two arrows (40) with their gaps (16).
 const stageSize = computed(() => ({
-	width: 2 * pageWidthPx + 4 + 16,
+	width: 2 * pageWidthPx.value + 4 + 16,
 	height: pageHeightPx.value + 16,
 }))
 const placeholderStyle = computed(() => ({
@@ -107,16 +121,22 @@ watch(
 	{ immediate: true },
 )
 
-watch([status, facing], async () => {
+async function renderShownPages() {
 	if (status.value !== 'ready') return
 	await nextTick()
 	const sides = [shown.value?.left, shown.value?.right]
 	for (const [side, index] of sides.entries()) {
 		const canvas = canvases[side]
 		if (index !== null && index !== undefined && canvas) {
-			await pdf?.renderPage(index, canvas, pageWidthPx)
+			await pdf?.renderPage(index, canvas, pageWidthPx.value)
 		}
 	}
+}
+
+// pdf.js rejects two renders on one canvas at the same time, so they run in turn.
+let rendering = Promise.resolve()
+watch([status, facing, pageWidthPx], () => {
+	rendering = rendering.then(renderShownPages).catch(console.error)
 })
 
 const canGoBack = computed(() => facing.value > 0)
