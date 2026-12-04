@@ -18,7 +18,7 @@ import {
 	DnDProvider,
 	snapCenterToCursor,
 } from '@vue-dnd-kit/core'
-import { onClickOutside, useElementSize } from '@vueuse/core'
+import { onClickOutside } from '@vueuse/core'
 import {
 	AlertDialogCancel,
 	AlertDialogContent,
@@ -46,14 +46,10 @@ import AssetPanelPhoto from '@/components/worksheet/AssetPanelPhoto.vue'
 import DropArea from '@/components/worksheet/DropArea.vue'
 import PanelOverlay from '@/components/worksheet/PanelOverlay.vue'
 import PdfPreviewDialog from '@/components/worksheet/PdfPreviewDialog.vue'
-import SlotCell from '@/components/worksheet/SlotCell.vue'
 import ThumbnailPanel from '@/components/worksheet/ThumbnailPanel.vue'
 import TrashOverlay from '@/components/worksheet/TrashOverlay.vue'
-import {
-	slotsInThumbnail,
-	slotsOnPage,
-	spacingOnPage,
-} from '@/components/worksheet/templateSlots'
+import { slotsInThumbnail } from '@/components/worksheet/templateSlots'
+import WorksheetPage from '@/components/worksheet/WorksheetPage.vue'
 import { createCover, type TextStyle } from '@/lib/cover'
 import { dateLine } from '@/lib/dateLine'
 import { letterSizeInPt } from '@/lib/letterSize'
@@ -145,15 +141,6 @@ const fullBleedThumbnailTones = [
 	'bg-neutral-400',
 ]
 
-const pageElement = useTemplateRef<HTMLElement>('pageElement')
-const { width: pageWidthPx } = useElementSize(pageElement, undefined, {
-	box: 'border-box',
-})
-// Zero while the page has no size yet: no slot can tell its resolution until then.
-const cmPerPixel = computed(() =>
-	pageWidthPx.value === 0 ? 0 : worksheet.product.widthCm / pageWidthPx.value,
-)
-
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const photoColumnCount = 3
 const photoColumns = computed(() =>
@@ -231,21 +218,6 @@ async function showReturnedPhoto(photoId: number) {
 		.querySelector(`[data-photo-id="${photoId}"]`)
 		?.scrollIntoView({ block: 'nearest' })
 }
-
-// The key includes the page and its template: a slot that changes either one starts
-// over, so a slot editing left open does not follow the new content.
-const currentPageSlots = computed(() => {
-	const page = worksheet.pages[worksheet.currentPage]
-	return (page?.slots ?? []).map((photo, slot) => {
-		const address = { page: worksheet.currentPage, slot }
-		return {
-			key: `${address.page}-${page?.templateId}-${slot}`,
-			photo,
-			address,
-			positionAndZoom: worksheet.positionAndZoom(address),
-		}
-	})
-})
 
 function handleDrop({ active, over }: DnDEndEvent) {
 	if (active.external) return addPhotos(active.external.files)
@@ -423,26 +395,7 @@ function handleDrop({ active, over }: DnDEndEvent) {
         <div class="flex min-w-0 flex-1 flex-col">
         <section :aria-label="$t('editor.worksheet')" class="relative flex min-h-0 flex-1 items-center justify-center bg-neutral-100">
           <div v-if="!isEditingCover" class="relative">
-            <div
-              ref="pageElement"
-              class="h-[540px] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] [container-type:size]"
-              :style="{ aspectRatio: aspectRatio(worksheet.product) }"
-            >
-              <ul class="grid h-full w-full" :class="slotsOnPage(currentTemplateId ?? '')" :style="spacingOnPage(currentMargins)">
-                <SlotCell
-                  v-for="slot in currentPageSlots"
-                  :key="slot.key"
-                  :photo="slot.photo"
-                  :address="slot.address"
-                  :position-and-zoom="slot.positionAndZoom"
-                  :cm-per-pixel="cmPerPixel"
-                  @zoom="(zoom) => worksheet.setZoom(slot.address, zoom)"
-                  @reset="worksheet.resetPositionAndZoom(slot.address)"
-                  @position="(position) => worksheet.setPosition(slot.address, position)"
-                  @drop="handleDrop"
-                />
-              </ul>
-            </div>
+            <WorksheetPage :worksheet="worksheet" :page-index="worksheet.currentPage" @drop="handleDrop" />
 
             <div
               class="absolute top-1/2 right-full mr-3.5 flex -translate-y-1/2 flex-col items-center gap-2 border border-neutral-200 bg-white p-2 shadow-[0_2px_8px_rgba(0,0,0,0.12)]"

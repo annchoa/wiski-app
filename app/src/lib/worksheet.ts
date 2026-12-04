@@ -233,3 +233,5 @@ export function createWorksheet(initialProduct: Product) {
 		},
 	})
 }
+
+export type Worksheet = ReturnType<typeof createWorksheet>
