@@ -204,6 +204,7 @@ export function createWorksheet(initialProduct: Product) {
 			return state.assetPanel.splice(photoIndex, 1)[0]
 		},
 		drop(source: DragSource, target: DropTarget) {
+			if (target.kind === 'slot') state.currentPage = target.address.page
 			if (source.kind === 'asset-panel' && target.kind === 'slot') {
 				this.place(source.photoId, target.address)
 			}

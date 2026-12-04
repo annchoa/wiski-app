@@ -522,4 +522,40 @@ describe('Worksheet model', () => {
 			expect(worksheet.pages[0]?.slots[0]).toBeNull()
 		})
 	})
+
+	it('makes the destination page current when a photo is dropped in one of its slots', () => {
+		const worksheet = createWorksheet(momentProduct())
+		worksheet.upload(aPhoto(1))
+		worksheet.currentPage = 1
+
+		worksheet.drop(
+			{ kind: 'asset-panel', photoId: 1 },
+			{ kind: 'slot', address: { page: 2, slot: 0 } },
+		)
+
+		expect(worksheet.currentPage).toBe(2)
+
+		worksheet.drop(
+			{ kind: 'slot', address: { page: 2, slot: 0 } },
+			{ kind: 'slot', address: { page: 1, slot: 0 } },
+		)
+
+		expect(worksheet.currentPage).toBe(1)
+	})
+
+	it('keeps the current page when a photo is dragged to the asset panel or the trash', () => {
+		const worksheet = createWorksheet(momentProduct())
+		worksheet.upload(aPhoto(1))
+		worksheet.upload(aPhoto(2))
+		worksheet.place(1, { page: 2, slot: 0 })
+		worksheet.currentPage = 1
+
+		worksheet.drop(
+			{ kind: 'slot', address: { page: 2, slot: 0 } },
+			{ kind: 'asset-panel' },
+		)
+		worksheet.drop({ kind: 'asset-panel', photoId: 2 }, { kind: 'trash' })
+
+		expect(worksheet.currentPage).toBe(1)
+	})
 })
