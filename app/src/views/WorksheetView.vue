@@ -52,6 +52,7 @@ import TrashOverlay from '@/components/worksheet/TrashOverlay.vue'
 import {
 	slotsInThumbnail,
 	slotsOnPage,
+	spacingOnPage,
 } from '@/components/worksheet/templateSlots'
 import { createCover, type TextStyle } from '@/lib/cover'
 import { dateLine } from '@/lib/dateLine'
@@ -424,10 +425,10 @@ function handleDrop({ active, over }: DnDEndEvent) {
           <div v-if="!isEditingCover" class="relative">
             <div
               ref="pageElement"
-              class="h-[540px] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
+              class="h-[540px] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] [container-type:size]"
               :style="{ aspectRatio: aspectRatio(worksheet.product) }"
             >
-              <ul class="grid h-full w-full" :class="slotsOnPage(currentTemplateId ?? '', currentMargins)">
+              <ul class="grid h-full w-full" :class="slotsOnPage(currentTemplateId ?? '')" :style="spacingOnPage(currentMargins)">
                 <SlotCell
                   v-for="slot in currentPageSlots"
                   :key="slot.key"

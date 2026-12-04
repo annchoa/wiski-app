@@ -8,15 +8,14 @@ export interface Rect {
 	height: number
 }
 
-// The editor draws a 540 px high page with a 32 px margin and a 16 px gap
-// between slots; the PDF keeps the same proportions at the product's size.
-const editorPageHeightPx = 540
-const editorMarginPx = 32
-const editorGapPx = 16
+// The spacing of a framed page, as fractions of the page height: a 32 px margin
+// and a 16 px gap between slots on a 540 px high page. The screen and the PDF
+// both use them.
+export const framedSpacing = { margin: 32 / 540, gap: 16 / 540 }
 
 function marginCm(margins: Margins, pageCm: Size) {
 	if (margins === 'full-bleed') return 0
-	return (editorMarginPx * pageCm.height) / editorPageHeightPx
+	return framedSpacing.margin * pageCm.height
 }
 
 // Tracks are fractions of the free space, like CSS `fr`.
@@ -41,7 +40,7 @@ const grids: Record<string, Grid> = {
 
 function gapCm(margins: Margins, pageCm: Size) {
 	if (margins === 'full-bleed') return 0
-	return (editorGapPx * pageCm.height) / editorPageHeightPx
+	return framedSpacing.gap * pageCm.height
 }
 
 function trackStarts(tracks: number[], total: number, gap: number) {
