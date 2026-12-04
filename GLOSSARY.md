@@ -16,8 +16,11 @@ _Avoid_: Sheet, slide
 The first and last pieces of the photobook. They are special pages with their own treatment, not numbered with the inner pages.
 _Avoid_: Front page, title page
 
+**Inside cover** / **Inside back cover**:
+The inner side of the Cover, and of the Back cover. It is not printed. The Worksheet shows it beside the first Page, and beside the last Page when that Page is shown alone.
+
 **Worksheet**:
-The main area of the editor where the Page being edited is shown and where photos are placed.
+The main area of the editor where the Facing pages of the current Page are shown and where photos are placed.
 _Avoid_: Canvas, board, stage
 
 **Asset panel**:
@@ -58,7 +61,7 @@ The Template with one Slot.
 How a Page uses its space: `framed` (margins around the Slots and a gap between them) or `full bleed` (the Slots reach the edge of the Page, with no margins or gap). Each Page has its own.
 
 **Template strip**:
-The row of Template thumbnails below the Worksheet from which the user picks the Template for the current Page. Its thumbnails follow the Margins mode of the current Page.
+The row of Template thumbnails below the current Page from which the user picks its Template. Its thumbnails follow the Margins mode of the current Page.
 _Avoid_: Template carousel, template gallery
 
 **Thumbnail panel**:
