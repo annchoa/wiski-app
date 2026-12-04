@@ -14,3 +14,4 @@
 | [facing-pages](facing-pages.md) | done | ✅ | ✅ | Implemented on 2026-12-04 with 242 tests in green. The user declared the spec finished on 2026-12-04. |
 | [language-selector](language-selector.md) | done | ✅ | ✅ | Implementado el 2026-11-23 con 231 tests en verde. El usuario lo revisó en Chrome contra Penpot (`Worksheet / brand ejemplo logo` y `Worksheet / Cover / brand top bar`) y lo aprobó. |
 | [responsive-desktop](responsive-desktop.md) | pending | ✅ | ✅ | Approved on 2026-12-04 after a grilling session. `Design ready` on 2026-12-04 with three Penpot boards; the implementation is pending. |
+| [responsive-photo-upload](responsive-photo-upload.md) | pending | ❌️ | ✅ | Approved on 2026-12-04 after a grilling session. It waits for steps 3 and 6 of the api spec, then for the Penpot boards. |

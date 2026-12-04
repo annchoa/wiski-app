@@ -27,6 +27,9 @@ _Avoid_: Canvas, board, stage
 The left panel of the editor that holds the uploaded photos not currently placed on a Page.
 _Avoid_: Sidebar, photo bank, gallery, library
 
+**Photo upload**:
+The view that phones and tablets get in place of the editor. It shows all the Photos of the Session and uploads new ones.
+
 **Photo**:
 An image the user uploaded.
 _Avoid_: Image, picture, asset

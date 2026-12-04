@@ -26,7 +26,6 @@ Cuando una idea se convierte en spec, crea `specs/<nombre>.md` y quita la idea d
 - Una Photo está en una sola Page. Puede haber Photos sin Page.
 - Avisar al usuario de cuánto duran sus Photos (por ejemplo: «en x semanas se purgan»).
 - De desktop a móvil: un botón siempre disponible para el código QR. El usuario continúa la sesión en el móvil y sube Photos desde ahí.
-- De móvil a desktop: un diálogo para copiar o compartir la URL y seguir editando o subiendo Photos desde desktop.
 
 ## Backend
 
