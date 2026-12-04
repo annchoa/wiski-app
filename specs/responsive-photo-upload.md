@@ -8,9 +8,10 @@ On a phone or a tablet, the user uploads Photos to a Session. The user designs t
 
 Steps 3 (Photos in the API) and 6 (Session in the front end) of the plan in [api.md](api.md).
 
-## Who gets Photo upload
+## Who gets the editor and Photo upload
 
-- A device whose primary pointer is touch. It sees Photo upload after the user picks a Product on the Home, or opens the URL of a Session.
+- A device whose primary pointer is a mouse or a trackpad gets the editor. A laptop with a touch screen is a computer.
+- Other devices get Photo upload. A device whose primary pointer is touch sees Photo upload after the user picks a Product on the Home, or opens the URL of a Session.
 - On a computer, the same URL opens the editor: see [responsive-desktop.md](responsive-desktop.md).
 
 ## Content

@@ -4,11 +4,6 @@
 
 The editor looks good on every computer window size. This spec changes the front end only. It comes before [responsive-photo-upload.md](responsive-photo-upload.md).
 
-## Who gets the editor
-
-- A device whose primary pointer is a mouse or a trackpad. A laptop with a touch screen is a computer.
-- Other devices get Photo upload: see [responsive-photo-upload.md](responsive-photo-upload.md).
-
 ## Window sizes
 
 Sizes are the visible area of the browser, not the screen.
@@ -60,6 +55,6 @@ The Penpot boards:
 
 Check Wiski Moment in the browser.
 
-## On implementation
+## Out of scope
 
-Update the "Design source" section of the project `CLAUDE.md`: it names 1440×768 as the only size.
+Which devices get the editor: see [responsive-photo-upload.md](responsive-photo-upload.md).
