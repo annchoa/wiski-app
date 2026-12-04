@@ -2,7 +2,7 @@
 
 ## Status
 
-Aprobado por el usuario el 2026-11-24, tras la sesión de grilling del mismo día. Hecho el 2026-11-24: `POST /sessions`, `GET /sessions/:id` y `PATCH /sessions/:id` con el control de `version` (409), el bloqueo (423) y los errores 400, 404, 422 y 429. Del `PATCH` solo existe la operación `setPageMarginsMode`; faltan las demás, las Photos, el pago y el segundo plano. Los campos de cada operación siguen los nombres de database.md (`pageNumber`, `marginsMode`, `templateId`, `slotIndex`, `photoId`). El pago queda en standby: este spec solo fija sus interfaces.
+Aprobado por el usuario el 2026-11-24, tras la sesión de grilling del mismo día. Hecho el 2026-11-24: `POST /sessions`, `GET /sessions/:id` y `PATCH /sessions/:id` con el control de `version` (409), el bloqueo (423) y los errores 400, 404, 422 y 429. El 2026-12-04 se sumó `setPageTemplate`. Del `PATCH` solo existen `setPageMarginsMode` y `setPageTemplate`; faltan las demás, las Photos, el pago y el segundo plano. Los campos de cada operación siguen los nombres de database.md (`pageNumber`, `marginsMode`, `templateId`, `slotIndex`, `photoId`). El pago queda en standby: este spec solo fija sus interfaces.
 
 ## Goal
 
@@ -12,6 +12,13 @@ El frontend guarda y recupera una Session por HTTP. El esquema está en [databas
 
 - El proveedor de pago y su flujo (webhook, redirección). Sin decidir. El spec fija solo la interfaz `application/interfaces/payment-provider.ts` y la Action `confirmPayment`, que ejecuta la transacción de database.md (Payment).
 - El backoffice (ver [ideas.md](ideas.md), Operations).
+
+## Catálogos
+
+Decidido el 2026-12-04:
+
+- **Templates**: viven en el código, en el frontend y en la API, sin tabla ni endpoint. Un Template nuevo se añade desde el código en los dos lados; el backoffice no los crea. La API recibe el `templateId` y rechaza con 422 el que no conoce. Los nombres visibles siguen en el frontend.
+- **Illustrations, Color schemes y Typefaces**: sin decidir.
 
 ## Rutas
 
@@ -116,7 +123,12 @@ El cuerpo lleva un `code` estable. El frontend trata igual el mismo estado en la
 Cada paso se escribe con TDD en los tres seams confirmados: dominio (`Session`), Action con Postgres y HTTP. Un paso termina con sus tests en verde, `bun run type-check` y `biome check`.
 
 1. Hecho: `POST /sessions`, `GET /sessions/:id` y `PATCH` con `setPageMarginsMode`, control de `version` (409), bloqueo (423) y errores 400, 404, 422 y 429.
-2. Operaciones de Page y Cover sin Photos: `setPageTemplate` (sin limpieza de Photos hasta el paso 4), `setColorScheme`, `editCoverText` y las tres de Illustration. `cover_illustration.id` entra al dominio con las Illustrations, porque `updateIllustration` y `removeIllustration` lo necesitan. Cada operación suma su `case` a `operation.ts`, a `operation-schema.ts` y a `save()` del repositorio, que hoy solo guarda las Pages.
+2. En cuatro incrementos, cada uno de punta a punta:
+   - 2a y 2b. Hecho el 2026-12-04: `setPageTemplate`, validado contra los Templates del código de la API (sin limpieza de Photos hasta el paso 4).
+   - 2c. `setColorScheme` y `editCoverText`.
+   - 2d. Illustrations: las tres operaciones. `cover_illustration.id` entra al dominio, porque `updateIllustration` y `removeIllustration` lo necesitan.
+
+   Cada operación suma su `case` a `operation.ts`, a `operation-schema.ts` y a `save()` del repositorio, que hoy solo guarda las Pages.
 3. Photos: migración `photo`, subida multipart con los límites (150, 1 GB, 25 MB, JPEG y PNG por contenido), `DELETE`, copia ligera con ImageMagick y `Cache-Control: immutable`. Errores 409 `session_limit`, 413 y 415. La subida no comprueba `version`.
 4. Operaciones de Photo: `placePhoto`, `swapPhotos`, `unplacePhoto`, `adjustPhoto`, y la limpieza de `setPageTemplate`.
 5. Segundo plano: purga diaria de Sessions expiradas y de archivos huérfanos; `last_seen_at` (una escritura por hora como máximo).
@@ -124,6 +136,13 @@ Cada paso se escribe con TDD en los tres seams confirmados: dominio (`Session`),
 7. Pago: standby hasta elegir proveedor.
 
 Decisiones pendientes: `trust proxy` (necesario tras un proxy para el límite por IP).
+
+## Preguntas abiertas
+
+- 2d: dónde vive el catálogo de Illustrations.
+- 2c: forma de `editCoverText` y quién marca `edited`; cómo borrar el Title o la Date line (el frontend lo permite y no hay operación); validación de Color schemes y Typefaces.
+- 2c y 2d: qué límites de geometría y estilo valida el dominio.
+- 2d: quién elige el id de una Illustration nueva (una operación en cola puede necesitarlo antes de la respuesta) y quién asigna `layer`.
 
 ## Terms
 
