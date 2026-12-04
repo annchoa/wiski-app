@@ -15,7 +15,8 @@ const props = defineProps<{
 	worksheet: Worksheet
 	pageIndex: number
 	side: Side
-	heightPx: number
+	// A CSS length.
+	height: string
 }>()
 const emit = defineEmits<{ drop: [event: DnDEndEvent] }>()
 
@@ -67,7 +68,7 @@ const slots = computed(() =>
       ref="pageElement"
       class="relative bg-white [container-type:size]"
       :class="isCurrent ? 'shadow-[0_6px_24px_rgba(0,0,0,0.22)]' : 'shadow-[0_2px_8px_rgba(0,0,0,0.08)]'"
-      :style="{ height: `${heightPx}px`, aspectRatio: aspectRatio(worksheet.product) }"
+      :style="{ height, aspectRatio: aspectRatio(worksheet.product) }"
     >
       <ul
         class="grid h-full w-full"

@@ -158,7 +158,7 @@ function isCurrentColorScheme(candidate: ColorScheme) {
 </script>
 
 <template>
-  <div class="flex h-full w-[408px] shrink-0 flex-col bg-white">
+  <div class="flex h-full w-side-panel shrink-0 flex-col bg-white">
     <div role="tablist" class="flex h-12 shrink-0 gap-2 border-b border-neutral-200 px-4">
       <button
         v-for="item in lists"

@@ -5,7 +5,8 @@ import { aspectRatio, type Product } from '@/lib/products'
 
 defineProps<{
 	product: Product
-	heightPx: number
+	// A CSS length.
+	height: string
 	// The left side is the Inside cover, the right side the Inside back cover.
 	side: Side
 }>()
@@ -16,7 +17,7 @@ defineProps<{
   <div class="pt-7">
     <div
       class="flex flex-col items-center justify-center bg-inside-cover text-center text-neutral-500"
-      :style="{ height: `${heightPx}px`, aspectRatio: aspectRatio(product) }"
+      :style="{ height, aspectRatio: aspectRatio(product) }"
     >
       <p class="text-sm leading-[17px]">{{ $t(side === 'right' ? 'editor.insideBackCover' : 'editor.insideCover') }}</p>
       <p class="text-[11px] leading-[18px]">{{ $t('editor.notPrinted') }}</p>

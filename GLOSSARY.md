@@ -88,7 +88,7 @@ The mark "WISKI" with "photobook" below it, that the Quick preview carries over 
 The mode in which the user edits the Cover. The Tool panel replaces the Asset panel, and the Cover preview replaces the Worksheet. The book button turns it on and off.
 
 **Tool panel**:
-The panel of Cover editing that takes the place of the Asset panel. It has a fixed size and shows one list at a time: Color schemes, Typefaces or Illustrations.
+The panel of Cover editing that takes the place of the Asset panel. It has the same width as the Asset panel and shows one list at a time: Color schemes, Typefaces or Illustrations.
 _Avoid_: Toolbar, sidebar
 
 **Tool menu**:

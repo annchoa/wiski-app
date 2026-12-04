@@ -6,7 +6,7 @@ The repo has two projects: `app/` (Vue frontend) and `api/` (Express backend). `
 
 Before building or changing UI, read the Penpot project `wiski` through the Penpot MCP tools; [README.md](README.md#design) has its id.
 
-Design desktop screens at 1440×768 so the page never scrolls; only inner areas (asset panel, lists) may scroll. Mobile and tablet are out of scope until requested.
+The editor adapts to the window of a computer: [specs/responsive-desktop.md](specs/responsive-desktop.md) fixes the sizes and the rules. Build new screens to the same rules. Phones and tablets are out of scope until requested.
 
 Declare each color of the design as a variable in `app/src/assets/main.css` and use its Tailwind class. Why: the user asked to replace loose hex values in components.
 
