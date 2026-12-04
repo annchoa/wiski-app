@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import {
-	PhArrowsIn,
-	PhArrowsOut,
 	PhBook,
 	PhBookOpen,
 	PhCaretDown,
@@ -46,9 +44,9 @@ import AssetPanelPhoto from '@/components/worksheet/AssetPanelPhoto.vue'
 import DropArea from '@/components/worksheet/DropArea.vue'
 import PanelOverlay from '@/components/worksheet/PanelOverlay.vue'
 import PdfPreviewDialog from '@/components/worksheet/PdfPreviewDialog.vue'
+import TemplateStrip from '@/components/worksheet/TemplateStrip.vue'
 import ThumbnailPanel from '@/components/worksheet/ThumbnailPanel.vue'
 import TrashOverlay from '@/components/worksheet/TrashOverlay.vue'
-import { slotsInThumbnail } from '@/components/worksheet/templateSlots'
 import WorksheetPage from '@/components/worksheet/WorksheetPage.vue'
 import { createCover, type TextStyle } from '@/lib/cover'
 import { dateLine } from '@/lib/dateLine'
@@ -56,12 +54,10 @@ import { letterSizeInPt } from '@/lib/letterSize'
 import { distributeInColumns } from '@/lib/masonry'
 import { aspectRatio, type Product } from '@/lib/products'
 import { readPhoto } from '@/lib/readPhoto'
-import { templates } from '@/lib/templates'
 import {
 	createWorksheet,
 	type DragSource,
 	type DropTarget,
-	type Margins,
 } from '@/lib/worksheet'
 import { getProduct, products } from '@/stores/products'
 
@@ -123,24 +119,6 @@ watch(
 		}
 	},
 )
-const currentTemplateId = computed(
-	() => worksheet.pages[worksheet.currentPage]?.templateId,
-)
-const currentMargins = computed(
-	() => worksheet.pages[worksheet.currentPage]?.margins ?? 'full-bleed',
-)
-const marginsModes: Margins[] = ['framed', 'full-bleed']
-const marginsIcons = { framed: PhArrowsIn, 'full-bleed': PhArrowsOut }
-
-// Full bleed has no gap, so each slot of a thumbnail needs its own tone.
-// Written out in full because Tailwind scans this file.
-const fullBleedThumbnailTones = [
-	'bg-neutral-300',
-	'bg-neutral-600',
-	'bg-neutral-800',
-	'bg-neutral-400',
-]
-
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const photoColumnCount = 3
 const photoColumns = computed(() =>
@@ -397,47 +375,11 @@ function handleDrop({ active, over }: DnDEndEvent) {
           <div v-if="!isEditingCover" class="relative">
             <WorksheetPage :worksheet="worksheet" :page-index="worksheet.currentPage" @drop="handleDrop" />
 
-            <div
-              class="absolute top-1/2 right-full mr-3.5 flex -translate-y-1/2 flex-col items-center gap-2 border border-neutral-200 bg-white p-2 shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
-            >
-              <div role="group" :aria-label="$t('editor.margins.label')" class="flex gap-1">
-                <button
-                  v-for="margins in marginsModes"
-                  :key="margins"
-                  type="button"
-                  :aria-label="$t(`editor.margins.${margins}`)"
-                  :title="$t(`editor.margins.${margins}`)"
-                  :aria-pressed="margins === currentMargins"
-                  class="flex size-8 items-center justify-center border border-neutral-200 bg-white aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white"
-                  @click="worksheet.changeMargins(worksheet.currentPage, margins)"
-                >
-                  <component :is="marginsIcons[margins]" aria-hidden="true" class="size-4" />
-                </button>
-              </div>
-              <div aria-hidden="true" class="h-px w-full bg-neutral-200" />
-              <div role="radiogroup" :aria-label="$t('editor.templates.label')" class="flex flex-col items-center gap-2">
-                <button
-                  v-for="template in templates"
-                  :key="template.id"
-                  type="button"
-                  role="radio"
-                  :aria-checked="template.id === currentTemplateId"
-                  :aria-label="$t(`editor.templates.${template.id}`)"
-                  :title="$t(`editor.templates.${template.id}`)"
-                  class="h-[34px] overflow-hidden border border-neutral-200 bg-white aria-checked:border-2 aria-checked:border-neutral-900"
-                  :style="{ aspectRatio: aspectRatio(worksheet.product) }"
-                  @click="worksheet.changeTemplate(worksheet.currentPage, template.id)"
-                >
-                  <span class="grid h-full w-full" :class="slotsInThumbnail(template.id, currentMargins)">
-                    <span
-                      v-for="slot in template.slotCount"
-                      :key="slot"
-                      :class="currentMargins === 'full-bleed' ? fullBleedThumbnailTones[slot - 1] : 'bg-neutral-300'"
-                    />
-                  </span>
-                </button>
-              </div>
-            </div>
+            <TemplateStrip
+              class="absolute top-1/2 right-full mr-3.5 -translate-y-1/2"
+              :worksheet="worksheet"
+              :page-index="worksheet.currentPage"
+            />
           </div>
 
           <div v-else class="flex h-[540px]">
