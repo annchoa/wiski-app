@@ -8,6 +8,8 @@ Before building or changing UI, read the Penpot project `wiski` through the Penp
 
 Design desktop screens at 1440×768 so the page never scrolls; only inner areas (asset panel, lists) may scroll. Mobile and tablet are out of scope until requested.
 
+Declare each color of the design as a variable in `app/src/assets/main.css` and use its Tailwind class. Why: the user asked to replace loose hex values in components.
+
 ## UI text
 
 Every user-visible string, `aria-label` and tooltip goes through `src/i18n.ts` in `es` and `en`, even where no language switch exists yet. Editor controls are icon-only: the text lives in the `aria-label` and the tooltip. Exception: the Tool menu of Cover editing has text labels.
@@ -36,6 +38,8 @@ Screenshots cannot show drags, hover states or the file picker. [app/scripts/](a
 After `bun add` or `bun remove`, Vite re-optimizes on the first page load and reloads it mid-script: open the page once and wait before running a script, or its first query returns `undefined`. A failed script leaves its Chrome running on port 9333: close it with `pkill -f "[w]iski-cdp-profile"` (the brackets stop `pkill` from matching its own shell).
 
 Tests cannot judge how a PDF looks. Build a sample from a throwaway `.ts` file with `docker compose run --rm app bun run <file>`, render it on the host with `pdftoppm -png -r 45 <file>.pdf <name>` and read the PNG. Delete the throwaway file afterwards.
+
+A scripted click fails in silence: call `scrollIntoView` on the target, scope its selector to its region, and print the resulting state before you read a measurement or a screenshot.
 
 ## Drag and drop gotchas (`@vue-dnd-kit/core`)
 
