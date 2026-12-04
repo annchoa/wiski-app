@@ -9,3 +9,11 @@ export function facingPages(pageCount: number): FacingPages[] {
 	}
 	return facing
 }
+
+export type Side = 'left' | 'right'
+
+const sides: Side[] = ['left', 'right']
+
+export function sidesOf(facing: FacingPages) {
+	return sides.map((side) => ({ side, pageIndex: facing[side] }))
+}

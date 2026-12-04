@@ -65,7 +65,7 @@ The row of Template thumbnails below the current Page from which the user picks 
 _Avoid_: Template carousel, template gallery
 
 **Thumbnail panel**:
-The row of Page thumbnails in the top bar, with arrows on both sides, from which the user picks the Page to edit. Each thumbnail shows the Page with its Photos and its number; the current Page has a marked border.
+The row of Page thumbnails in the top bar, with arrows on both sides, from which the user picks the Page to edit. The thumbnails are grouped as Facing pages. Each thumbnail shows the Page with its Photos and its number; the current Page has a marked border.
 
 **Quick preview**:
 A PDF of the photobook for viewing only. Its Photos have reduced quality, so it is not for printing. It carries a Watermark and a notice that it is not for printing.

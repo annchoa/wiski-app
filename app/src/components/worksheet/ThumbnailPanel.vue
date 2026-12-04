@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
-import { useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { slotsInThumbnailPanel } from '@/components/worksheet/templateSlots'
+import { facingPages, sidesOf } from '@/lib/facingPages'
 import {
 	isEmpty,
 	type Page,
@@ -21,6 +22,16 @@ defineEmits<{
 	previous: []
 	next: []
 }>()
+
+const facingThumbnails = computed(() =>
+	facingPages(props.pages.length).map((facing) =>
+		sidesOf(facing).flatMap(({ pageIndex }) =>
+			pageIndex === null
+				? []
+				: [{ index: pageIndex, page: props.pages[pageIndex] as Page }],
+		),
+	),
+)
 
 function photoStyle(address: SlotAddress) {
 	const { position, zoom } = props.positionAndZoom(address)
@@ -58,27 +69,29 @@ watch(
       <PhCaretLeft aria-hidden="true" class="size-4" />
     </button>
 
-    <ol ref="thumbnails" class="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none]">
-      <li v-for="(page, index) in pages" :key="index" class="shrink-0">
-        <button
-          type="button"
-          :aria-current="index === current ? 'page' : undefined"
-          :aria-label="$t(isEmpty(page) ? 'editor.thumbnailPanel.emptyPage' : 'editor.thumbnailPanel.page', { number: index + 1 })"
-          class="flex flex-col items-center gap-1"
-          @click="$emit('select', index)"
-        >
-          <span
-            aria-hidden="true"
-            class="grid h-[52px] overflow-hidden rounded bg-white"
-            :class="[slotsInThumbnailPanel(page.templateId, page.margins), index === current ? 'border-2 border-neutral-950' : 'border border-neutral-200']"
-            :style="{ aspectRatio }"
+    <ol ref="thumbnails" class="flex min-w-0 flex-1 gap-3.5 overflow-x-auto [scrollbar-width:none]">
+      <li v-for="(thumbnails, facingIndex) in facingThumbnails" :key="facingIndex" class="flex shrink-0 gap-0.5">
+        <div v-for="{ page, index } in thumbnails" :key="index">
+          <button
+            type="button"
+            :aria-current="index === current ? 'page' : undefined"
+            :aria-label="$t(isEmpty(page) ? 'editor.thumbnailPanel.emptyPage' : 'editor.thumbnailPanel.page', { number: index + 1 })"
+            class="flex flex-col items-center gap-1"
+            @click="$emit('select', index)"
           >
-            <span v-for="(photo, slot) in page.slots" :key="slot" class="min-h-0 min-w-0 overflow-hidden" :class="photo ? 'bg-neutral-300' : 'bg-neutral-200'">
-              <img v-if="photo" :src="photo.url" alt="" class="h-full w-full object-cover" :style="photoStyle({ page: index, slot })" draggable="false" />
+            <span
+              aria-hidden="true"
+              class="grid h-[52px] overflow-hidden rounded bg-white"
+              :class="[slotsInThumbnailPanel(page.templateId, page.margins), index === current ? 'border-2 border-neutral-950' : 'border border-neutral-200']"
+              :style="{ aspectRatio }"
+            >
+              <span v-for="(photo, slot) in page.slots" :key="slot" class="min-h-0 min-w-0 overflow-hidden" :class="photo ? 'bg-neutral-300' : 'bg-neutral-200'">
+                <img v-if="photo" :src="photo.url" alt="" class="h-full w-full object-cover" :style="photoStyle({ page: index, slot })" draggable="false" />
+              </span>
             </span>
-          </span>
-          <span aria-hidden="true" class="text-[11px]" :class="'font-medium text-secondary'">{{ index + 1 }}</span>
-        </button>
+            <span aria-hidden="true" class="text-[11px]" :class="'font-medium text-secondary'">{{ index + 1 }}</span>
+          </button>
+        </div>
       </li>
     </ol>
 

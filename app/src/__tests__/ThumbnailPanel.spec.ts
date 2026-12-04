@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/vue'
+import { fireEvent, render, screen, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import ThumbnailPanel from '../components/worksheet/ThumbnailPanel.vue'
 import { createWikiI18n } from '../i18n'
@@ -50,5 +50,26 @@ describe('Thumbnail panel', () => {
 		)
 
 		expect(emitted().select).toEqual([[1]])
+	})
+
+	it('groups the thumbnails as facing pages', () => {
+		renderThumbnailPanel([
+			aPage([null]),
+			aPage([null]),
+			aPage([null]),
+			aPage([null]),
+		])
+
+		const groups = screen.getAllByRole('listitem').map((group) =>
+			within(group)
+				.getAllByRole('button')
+				.map((button) => button.getAttribute('aria-label')),
+		)
+
+		expect(groups).toEqual([
+			['Página 1, vacía'],
+			['Página 2, vacía', 'Página 3, vacía'],
+			['Página 4, vacía'],
+		])
 	})
 })
