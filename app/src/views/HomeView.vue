@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { applyDiscount } from '@/lib/pricing'
+import { aspectRatio } from '@/lib/products'
 import { products } from '@/stores/products'
 
 const year = new Date().getFullYear()
@@ -41,7 +42,7 @@ const landingUrl = 'https://annchoa.github.io/wiski-landing/'
             <!-- Placeholder: replace with the real photobook image -->
             <div
               class="h-[80%] rounded-sm bg-neutral-300"
-              :style="{ aspectRatio: `${product.widthCm} / ${product.heightCm}` }"
+              :style="{ aspectRatio: aspectRatio(product) }"
             />
           </div>
 

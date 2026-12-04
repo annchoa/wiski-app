@@ -10,3 +10,11 @@ export interface Product {
 	price: number
 	discountPercent: number
 }
+
+// The proportion of the Product, as a CSS `aspect-ratio`.
+export function aspectRatio({
+	widthCm,
+	heightCm,
+}: Pick<Product, 'widthCm' | 'heightCm'>) {
+	return `${widthCm} / ${heightCm}`
+}

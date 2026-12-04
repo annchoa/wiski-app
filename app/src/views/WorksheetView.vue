@@ -57,16 +57,16 @@ import { createCover, type TextStyle } from '@/lib/cover'
 import { dateLine } from '@/lib/dateLine'
 import { letterSizeInPt } from '@/lib/letterSize'
 import { distributeInColumns } from '@/lib/masonry'
-import type { Product } from '@/lib/products'
+import { aspectRatio, type Product } from '@/lib/products'
 import { readPhoto } from '@/lib/readPhoto'
 import { templates } from '@/lib/templates'
-import { getProduct, products } from '@/stores/products'
 import {
 	createWorksheet,
 	type DragSource,
 	type DropTarget,
 	type Margins,
 } from '@/lib/worksheet'
+import { getProduct, products } from '@/stores/products'
 
 const props = defineProps<{ productId: string }>()
 
@@ -314,7 +314,7 @@ function handleDrop({ active, over }: DnDEndEvent) {
           class="max-w-[816px] flex-1"
           :pages="worksheet.pages"
           :current="worksheet.currentPage"
-          :aspect-ratio="`${worksheet.product.widthCm} / ${worksheet.product.heightCm}`"
+          :aspect-ratio="aspectRatio(worksheet.product)"
           :position-and-zoom="worksheet.positionAndZoom"
           @select="(page) => (worksheet.currentPage = page)"
           @previous="worksheet.previousPage()"
@@ -425,7 +425,7 @@ function handleDrop({ active, over }: DnDEndEvent) {
             <div
               ref="pageElement"
               class="h-[540px] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
-              :style="{ aspectRatio: `${worksheet.product.widthCm} / ${worksheet.product.heightCm}` }"
+              :style="{ aspectRatio: aspectRatio(worksheet.product) }"
             >
               <ul class="grid h-full w-full" :class="slotsOnPage(currentTemplateId ?? '', currentMargins)">
                 <SlotCell
@@ -471,7 +471,7 @@ function handleDrop({ active, over }: DnDEndEvent) {
                   :aria-label="$t(`editor.templates.${template.id}`)"
                   :title="$t(`editor.templates.${template.id}`)"
                   class="h-[34px] overflow-hidden border border-neutral-200 bg-white aria-checked:border-2 aria-checked:border-neutral-900"
-                  :style="{ aspectRatio: `${worksheet.product.widthCm} / ${worksheet.product.heightCm}` }"
+                  :style="{ aspectRatio: aspectRatio(worksheet.product) }"
                   @click="worksheet.changeTemplate(worksheet.currentPage, template.id)"
                 >
                   <span class="grid h-full w-full" :class="slotsInThumbnail(template.id, currentMargins)">
