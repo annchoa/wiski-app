@@ -219,7 +219,7 @@ const controlClass =
                 v-if="pageIndex !== null"
                 :ref="(element) => (canvases[side] = element as HTMLCanvasElement | null)"
                 role="img"
-                :aria-label="$t('editor.pdfPreview.page', { number: pageIndex + 1 })"
+                :aria-label="$t('editor.page', { number: pageIndex + 1 })"
                 :style="{ width: `${pageWidthPx}px`, height: `${pageHeightPx}px` }"
                 class="bg-white"
               />

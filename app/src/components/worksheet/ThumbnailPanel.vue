@@ -75,7 +75,7 @@ watch(
           <button
             type="button"
             :aria-current="index === current ? 'page' : undefined"
-            :aria-label="$t(isEmpty(page) ? 'editor.thumbnailPanel.emptyPage' : 'editor.thumbnailPanel.page', { number: index + 1 })"
+            :aria-label="$t(isEmpty(page) ? 'editor.thumbnailPanel.emptyPage' : 'editor.page', { number: index + 1 })"
             class="flex flex-col items-center gap-1"
             @click="$emit('select', index)"
           >

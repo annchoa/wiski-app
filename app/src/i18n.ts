@@ -60,7 +60,6 @@ const messages = {
 				title: 'Previsualización rápida',
 				building: 'Preparando la previsualización…',
 				error: 'No se pudo preparar la previsualización',
-				page: 'Página {number}',
 				position: '{pages} / {total}',
 				previous: 'Páginas anteriores',
 				next: 'Páginas siguientes',
@@ -73,7 +72,6 @@ const messages = {
 			notPrinted: 'Esta página no será impresa',
 			thumbnailPanel: {
 				label: 'Páginas',
-				page: 'Página {number}',
 				emptyPage: 'Página {number}, vacía',
 			},
 			previousPage: 'Página anterior',
@@ -186,7 +184,6 @@ const messages = {
 				title: 'Quick preview',
 				building: 'Preparing the preview…',
 				error: 'The preview could not be prepared',
-				page: 'Page {number}',
 				position: '{pages} / {total}',
 				previous: 'Previous pages',
 				next: 'Next pages',
@@ -199,7 +196,6 @@ const messages = {
 			notPrinted: 'This page will not be printed',
 			thumbnailPanel: {
 				label: 'Pages',
-				page: 'Page {number}',
 				emptyPage: 'Page {number}, empty',
 			},
 			previousPage: 'Previous page',
