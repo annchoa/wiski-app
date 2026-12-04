@@ -28,7 +28,7 @@ const fullBleedThumbnailTones = [
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-2 border border-neutral-200 bg-white p-2 shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+  <div class="flex h-[50px] w-max items-center gap-[9px] rounded-lg bg-white px-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
     <div role="group" :aria-label="$t('editor.margins.label')" class="flex gap-1">
       <button
         v-for="margins in marginsModes"
@@ -37,14 +37,14 @@ const fullBleedThumbnailTones = [
         :aria-label="$t(`editor.margins.${margins}`)"
         :title="$t(`editor.margins.${margins}`)"
         :aria-pressed="margins === currentMargins"
-        class="flex size-8 items-center justify-center border border-neutral-200 bg-white aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white"
+        class="flex size-8 items-center justify-center rounded-lg border border-neutral-200 bg-white aria-pressed:border-template-strip-pressed aria-pressed:bg-template-strip-pressed aria-pressed:text-white"
         @click="worksheet.changeMargins(pageIndex, margins)"
       >
         <component :is="marginsIcons[margins]" aria-hidden="true" class="size-4" />
       </button>
     </div>
-    <div aria-hidden="true" class="h-px w-full bg-neutral-200" />
-    <div role="radiogroup" :aria-label="$t('editor.templates.label')" class="flex flex-col items-center gap-2">
+    <div aria-hidden="true" class="h-[30px] w-px bg-neutral-200" />
+    <div role="radiogroup" :aria-label="$t('editor.templates.label')" class="flex items-center gap-1.5">
       <button
         v-for="template in templates"
         :key="template.id"
@@ -53,7 +53,7 @@ const fullBleedThumbnailTones = [
         :aria-checked="template.id === page?.templateId"
         :aria-label="$t(`editor.templates.${template.id}`)"
         :title="$t(`editor.templates.${template.id}`)"
-        class="h-[34px] overflow-hidden border border-neutral-200 bg-white aria-checked:border-2 aria-checked:border-neutral-900"
+        class="h-[34px] overflow-hidden rounded-md border border-neutral-200 bg-white aria-checked:border-2 aria-checked:border-template-strip-checked"
         :style="{ aspectRatio: aspectRatio(worksheet.product) }"
         @click="worksheet.changeTemplate(pageIndex, template.id)"
       >

@@ -42,6 +42,7 @@ import ToolPanel from '@/components/cover/ToolPanel.vue'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import AssetPanelPhoto from '@/components/worksheet/AssetPanelPhoto.vue'
 import DropArea from '@/components/worksheet/DropArea.vue'
+import InsideCover from '@/components/worksheet/InsideCover.vue'
 import PanelOverlay from '@/components/worksheet/PanelOverlay.vue'
 import PdfPreviewDialog from '@/components/worksheet/PdfPreviewDialog.vue'
 import TemplateStrip from '@/components/worksheet/TemplateStrip.vue'
@@ -50,6 +51,7 @@ import TrashOverlay from '@/components/worksheet/TrashOverlay.vue'
 import WorksheetPage from '@/components/worksheet/WorksheetPage.vue'
 import { createCover, type TextStyle } from '@/lib/cover'
 import { dateLine } from '@/lib/dateLine'
+import { facingPages, sidesOf } from '@/lib/facingPages'
 import { letterSizeInPt } from '@/lib/letterSize'
 import { distributeInColumns } from '@/lib/masonry'
 import { aspectRatio, type Product } from '@/lib/products'
@@ -119,6 +121,17 @@ watch(
 		}
 	},
 )
+// The Facing pages that hold the current Page, left side first.
+const shownSides = computed(() => {
+	const shown = facingPages(worksheet.pages.length).find(
+		({ left, right }) =>
+			left === worksheet.currentPage || right === worksheet.currentPage,
+	)
+	return shown ? sidesOf(shown) : []
+})
+// The next spec is responsive design: only the height is fixed for each Product.
+const pageHeightPx: Record<Product['id'], number> = { route: 373, moment: 460 }
+
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const photoColumnCount = 3
 const photoColumns = computed(() =>
@@ -372,14 +385,31 @@ function handleDrop({ active, over }: DnDEndEvent) {
 
         <div class="flex min-w-0 flex-1 flex-col">
         <section :aria-label="$t('editor.worksheet')" class="relative flex min-h-0 flex-1 items-center justify-center bg-neutral-100">
-          <div v-if="!isEditingCover" class="relative">
-            <WorksheetPage :worksheet="worksheet" :page-index="worksheet.currentPage" @drop="handleDrop" />
-
-            <TemplateStrip
-              class="absolute top-1/2 right-full mr-3.5 -translate-y-1/2"
-              :worksheet="worksheet"
-              :page-index="worksheet.currentPage"
-            />
+          <!-- The bottom padding keeps room for the Template strip, which floats. -->
+          <div v-if="!isEditingCover" class="flex pb-[66px]">
+            <template v-for="{ side, pageIndex } in shownSides" :key="side">
+              <div v-if="pageIndex !== null" class="relative flex">
+                <WorksheetPage
+                  :worksheet="worksheet"
+                  :page-index="pageIndex"
+                  :side="side"
+                  :height-px="pageHeightPx[worksheet.product.id]"
+                  @drop="handleDrop"
+                />
+                <TemplateStrip
+                  v-if="pageIndex === worksheet.currentPage"
+                  class="absolute top-full left-1/2 z-20 mt-4 -translate-x-1/2"
+                  :worksheet="worksheet"
+                  :page-index="pageIndex"
+                />
+              </div>
+              <InsideCover
+                v-else
+                :product="worksheet.product"
+                :height-px="pageHeightPx[worksheet.product.id]"
+                :side="side"
+              />
+            </template>
           </div>
 
           <div v-else class="flex h-[540px]">

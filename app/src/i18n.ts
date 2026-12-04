@@ -67,6 +67,10 @@ const messages = {
 				download: 'Descargar PDF',
 				close: 'Cerrar',
 			},
+			page: 'Página {number}',
+			insideCover: 'Interior de la portada',
+			insideBackCover: 'Interior de la contraportada',
+			notPrinted: 'Esta página no será impresa',
 			thumbnailPanel: {
 				label: 'Páginas',
 				page: 'Página {number}',
@@ -189,6 +193,10 @@ const messages = {
 				download: 'Download PDF',
 				close: 'Close',
 			},
+			page: 'Page {number}',
+			insideCover: 'Inside front cover',
+			insideBackCover: 'Inside back cover',
+			notPrinted: 'This page will not be printed',
 			thumbnailPanel: {
 				label: 'Pages',
 				page: 'Page {number}',

@@ -9,7 +9,7 @@ A photobook format the user can order, with a fixed size, cover type and page co
 _Avoid_: Format, model
 
 **Page**:
-One printed sheet side of the photobook, edited one at a time.
+One printed sheet side of the photobook, edited in the Worksheet beside its facing Page.
 _Avoid_: Sheet, slide
 
 **Cover** / **Back cover**:

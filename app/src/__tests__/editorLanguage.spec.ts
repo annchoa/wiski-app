@@ -39,4 +39,18 @@ describe('Language selector in the editor', () => {
 		expect(preview.getByText('My favorite destination')).toBeInTheDocument()
 		expect(preview.getByText(dateLine(new Date(), 'en'))).toBeInTheDocument()
 	})
+
+	it('translates the inside cover', async () => {
+		await renderWorksheet()
+
+		await fireEvent.update(
+			screen.getByRole('combobox', { name: 'Idioma' }),
+			'en',
+		)
+
+		expect(screen.getByText('Inside front cover')).toBeInTheDocument()
+		expect(
+			screen.getByText('This page will not be printed'),
+		).toBeInTheDocument()
+	})
 })
