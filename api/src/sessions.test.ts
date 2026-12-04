@@ -208,6 +208,20 @@ test('PATCH /sessions/:id answers 404 session_not_found for an unknown id', asyn
 	expect(await response.json()).toEqual({ code: 'session_not_found' })
 })
 
+test('PATCH /sessions/:id changes the Template of a Page', async () => {
+	const baseUrl = await start()
+	const { session } = await createSession(baseUrl, 'route')
+
+	const response = await patchSession(baseUrl, session.id, {
+		version: 0,
+		ops: [{ type: 'setPageTemplate', pageNumber: 1, templateId: 'stacked' }],
+	})
+
+	expect(response.status).toBe(200)
+	const edited = (await response.json()) as { pages: { templateId: string }[] }
+	expect(edited.pages[0]?.templateId).toBe('stacked')
+})
+
 test.each([
 	['without a version', { ops: [frameOp] }],
 	['with a version that is not a number', { version: '0', ops: [frameOp] }],
@@ -219,6 +233,10 @@ test.each([
 	[
 		'with an operation of a bad shape',
 		{ version: 0, ops: [{ ...frameOp, marginsMode: 'wide' }] },
+	],
+	[
+		'with a Template id that is not a string',
+		{ version: 0, ops: [{ type: 'setPageTemplate', pageNumber: 1 }] },
 	],
 ])(
 	'PATCH /sessions/:id answers 400 invalid_request %s',

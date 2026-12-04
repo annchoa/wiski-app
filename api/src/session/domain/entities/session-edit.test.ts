@@ -56,3 +56,27 @@ test('an operation on a Page that does not exist fails with its index and change
 	expect(session.pages[0]?.margins).toBe('full-bleed')
 	expect(session.version).toBe(0)
 })
+
+const stackPageTwo = {
+	type: 'setPageTemplate',
+	pageNumber: 2,
+	templateId: 'stacked',
+} as const
+
+test('setPageTemplate changes the Template of that Page only', () => {
+	const session = Session.create(route, created)
+
+	session.edit(0, [stackPageTwo], later)
+
+	expect(session.pages[1]?.templateId).toBe('stacked')
+	expect(session.pages[0]?.templateId).toBe('single')
+})
+
+test('setPageTemplate with an unknown Template fails and changes nothing', () => {
+	const session = Session.create(route, created)
+	const unknown = { ...stackPageTwo, templateId: 'spiral' }
+
+	expect(() => session.edit(0, [unknown], later)).toThrow(InvalidOperation)
+	expect(session.pages[1]?.templateId).toBe('single')
+	expect(session.version).toBe(0)
+})

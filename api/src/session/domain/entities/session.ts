@@ -5,6 +5,7 @@ import { VersionConflict } from '../errors/version-conflict'
 import type { Cover } from './cover'
 import { defaultCover } from './cover-defaults'
 import type { Operation } from './operation'
+import { templateIds } from './templates'
 
 export type SessionStatus = 'editing' | 'locked'
 
@@ -72,7 +73,17 @@ export class Session {
 				({ number }) => number === operation.pageNumber,
 			)
 			if (!page) throw new InvalidOperation(index)
-			page.margins = operation.marginsMode
+			switch (operation.type) {
+				case 'setPageMarginsMode':
+					page.margins = operation.marginsMode
+					break
+				case 'setPageTemplate':
+					if (!templateIds.has(operation.templateId)) {
+						throw new InvalidOperation(index)
+					}
+					page.templateId = operation.templateId
+					break
+			}
 		})
 		edited.version += 1
 		edited.expiresAt = oneMonthAfter(now)

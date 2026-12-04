@@ -115,3 +115,18 @@ test('reading an expired Session fails as not found', async () => {
 		getSession.execute(created.id, afterExpiry),
 	).rejects.toBeInstanceOf(SessionNotFound)
 })
+
+test('a new Template of a Page is stored', async () => {
+	const created = await create('route')
+	const stack = {
+		type: 'setPageTemplate',
+		pageNumber: 2,
+		templateId: 'stacked',
+	} as const
+
+	await editSession.execute(created.id, 0, [stack], now)
+
+	const read = await getSession.execute(created.id, now)
+	expect(read.pages[1]?.templateId).toBe('stacked')
+	expect(read.pages[0]?.templateId).toBe('single')
+})

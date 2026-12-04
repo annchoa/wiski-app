@@ -17,6 +17,17 @@ export function parseOperation(value: unknown): Operation | undefined {
 			marginsMode: operation.marginsMode,
 		}
 	}
+	if (
+		operation.type === 'setPageTemplate' &&
+		typeof operation.pageNumber === 'number' &&
+		typeof operation.templateId === 'string'
+	) {
+		return {
+			type: operation.type,
+			pageNumber: operation.pageNumber,
+			templateId: operation.templateId,
+		}
+	}
 	return undefined
 }
 
